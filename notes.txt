@@ -1,0 +1,191 @@
+CPP notes:- 
+
+cpp is a compiler language 
+       compilation + linking = executable or library 
+
+OBJECT ORIENTED PROGRAMMING 
+ Object-Oriented Programming (OOP) organizes a program around objects rather than only functions.
+ An object combines:
+
+ Data: attributes or variables
+ Behavior: functions or methods
+ Encapsulation: hiding internal data
+ Abstraction: exposing only necessary details
+ Inheritance: reusing and extending existing classes
+ Polymorphism: treating objects through a common interface
+
+GENERIC Programming
+Generic programming writes code that works with many data types instead of one specific type.
+Generic programming is useful for:
+
+Reusable functions and classes
+Containers such as vector, list, and map
+Algorithms such as sort, find, and count
+Writing type-safe code with less duplication
+
+the first program in cpp 
+#include <iostream> 
+int main (){ 
+std::cout<<"HELLO WORLD"; 
+return 0; 
+}
+
+C++ Concepts - 
+main -> Function -> The Machine's name is main so when we execute our program it immediately automatically calls the main
+return -> it's just going to implicitly return zero basically nothing went wrong so it. 
+#include <iostream> -> header file 
+cin  -> to take input 
+cout -> to give output 
+int -> return type or data type 
+std -> namespace -> A namespace is basically just a grouping of  code so instead of just having all your code in one giant bin imagine splitting it up into different groups called Nam spaces.
+OPERATORS:-
+Operators in C++ are symbols that perform operations on values or variables called operands, such as +, -, *, and /. ⁠
+some types of operators:- 
+Arithmetic: +, -, *, /, % — addition, subtraction, multiplication, division, and modulus (remainder). ⁠
+Relational: ==, !=, <, >, <=, >= — compare two values, returning a boolean result. ⁠
+Logical: && (AND), || (OR), ! (NOT) — combine or negate conditions, returning true or false. ⁠
+Assignment: =, +=, -=, etc. — assign or update a variable's value. ⁠
+Bitwise: &, |, ^, ~, <<, >> — operate on individual bits. ⁠
+
+Variable Decleration and Initialization --- 
+Variables is to store some value for us and this value is used in the program or we can say that variables provides us a memory allocation. 
+for example int a = 5; 
+            int b = 12;
+
+Using variables with cout 
+In C++, you use variables with cout by passing them through the insertion operator (<<). 
+cout doesn't care if it's printing plain text or a variable—you just chain everything together left-to-right.
+
+User input with cin 
+you take user input using cin and the extraction operator (>>).
+ Notice how the arrows point toward the variable—think of data flowing from the keyboard (cin) into your variable.
+Chaining Multiple Inputs
+You can read more than one variable in a single line. 
+cin automatically skips whitespace (spaces, tabs, newlines) between values.
+
+Conventions and Style Guides.
+In C++, conventions and style guides are rules teams follow so code looks consistent, stays readable, and avoids sneaky bugs. 
+The compiler doesn't care about most of these, so they exist purely for humans reading the code (including you a week from now).
+
+FUNCTIONS 
+Functions in C++ let you break a large program into smaller, reusable, and easier-to-debug blocks of code.
+ Instead of writing everything inside main(), you write a function once and call it whenever you need that task done.
+
+Example -
+#include <iostream>
+using namespace std;
+
+// Declaration (Prototype) — tells the compiler this function exists
+int add(int a, int b);
+
+int main() {
+    int result = add(5, 3); // Function call with arguments 5 and 3
+    cout << "Sum: " << result << '\n';
+    return 0;
+}
+
+// Definition — the actual logic
+int add(int a, int b) {
+    return a + b;
+}
+
+POWER FUNCTION 
+the pow() function calculates a number raised to a power ($base^{exponent}$).
+ It lives inside the <cmath> header.
+
+For square root - sqrt()
+
+
+Creating custom functions 
+Creating a custom function in C++ is about packaging your own logic into a named block so you don't have to repeat code inside main().
+
+The 3-Step Formula to Create Any Custom Function
+Whenever you need to build a function, answer three questions first:
+
+1. What does it give back? (Return type: int, double, bool, string, or void if nothing)
+2. What should it be called? (A clear verb/action name, like isEven, calculateArea, swapValues)
+3. What inputs does it need? (Parameters inside ())
+
+Example- 
+
+#include <iostream>
+using namespace std;
+
+// Custom function: takes an int, returns its square
+int square(int n) {
+    return n * n;
+}
+
+int main() {
+    int num = 5;
+    int result = square(num); // Calls the function
+
+    cout << "Square of " << num << " is " << result << '\n';
+    return 0;
+}
+
+Creating a VOID function
+A void function in C++ is a function that does a job but does not return any value back to main() (or wherever it was called from).
+Use void whenever you just want the function to perform an action—like printing a message, displaying a menu, or modifying a variable directly.
+
+Sample Example 
+#include <iostream>
+using namespace std;
+
+// void function: prints a greeting, returns nothing
+void sayHello(string name) {
+    cout << "Hello, " << name << "!\n";
+}
+
+int main() {
+    sayHello("Krishna"); // Just call it directly
+    return 0;
+}
+
+
+INTRO  to C++ DATA Types
+In C++, every variable needs a data type. 
+It tells the compiler two things: how much memory to reserve for the variable, and what kind of data it can store (so it knows whether + means adding two numbers or joining two strings).
+
+These are the everyday types you'll use in almost every program:
+Data Type    What It Stores                        Typical Size      Example
+int          Whole numbers (no decimals)           4 bytes            int age = 18;
+double       Decimal numbers (high precision)      8 bytes            double pi = 3.14159; 
+float        Decimal numbers (less precision)      4 bytes            float temp = 36.5f; 
+char         A single character(in single quotes)  1 byte             char grade = 'A';
+bool         Logical truth value                   1 bytebool         isPassed = true;
+string       Text (in double quotes, needs<string>) Variable        string name = "Krishna";
+   
+ 
+ Sample Example 
+ #include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    int rollNo = 42;
+    double percentage = 88.5;
+    char grade = 'A';
+    bool isPassed = true;
+    string name = "Aarav";
+
+    cout << name << " (Roll " << rollNo << ") scored " 
+         << percentage << "% - Grade: " << grade 
+         << " | Passed: " << boolalpha << isPassed << '\n';
+    return 0;
+}
+
+
+
+ Type Modifiers (Tweaking Size & Range)
+ When int isn't big enough or you know a number can never be negative, you can add a modifier:
+ long long: For huge whole numbers (up to $\approx 9 \times 10^{18}$)—essential when int (which caps around 2.1 billion) overflows.
+ unsigned: Only stores 0 and positive numbers, doubling the positive range.
+ short: A smaller integer (usually 2 bytes) to save memory.
+ 
+ Common Beginner Gotchas
+ Single vs. Double quotes: 'A' is a char, "A" is a string. Mixing them up causes compiler errors.
+ Integer Division: Dividing two ints cuts off the decimal completely! 5 / 2 gives 2, not 2.5. Make at least one number a decimal (5.0 / 2) if you want 2.5.
+ double over float: Prefer double for decimal math unless you specifically need float—it's more accurate and avoids needing the f suffix on literals.
+
+ 
