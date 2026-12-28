@@ -188,4 +188,1095 @@ int main() {
  Integer Division: Dividing two ints cuts off the decimal completely! 5 / 2 gives 2, not 2.5. Make at least one number a decimal (5.0 / 2) if you want 2.5.
  double over float: Prefer double for decimal math unless you specifically need float—it's more accurate and avoids needing the f suffix on literals.
 
- 
+ ============================================================================
+
+TABLE OF CONTENTS
+  1. Deep Dive into Data Types, Sizes, Limits & Constants
+  2. Strings (C-Strings vs std::string) & Input Buffer Handling
+  3. Literals, Number Bases (Dec/Hex/Oct) & Operator Precedence
+  4. Control Flow (if/else, switch, Ternary) & Logical Operators
+  5. Loops (for, while, do-while, break, continue) & Nested Loops
+  6. Arrays, std::vector, std::array & 2D Arrays
+  7. File I/O (<fstream>) — Reading, Writing & Appending
+  8. Functions (Intermediate) — Value vs Reference, Overloading & Recursion
+  9. Pointers & Memory Addresses (Essential Bonus Section)
+ 10. Multifile Compilation, Header Guards, Makefiles & Custom Namespaces
+ 11. Function Templates (Generic Programming)
+ 12. Object-Oriented Programming (OOP) — Complete Deep Dive
+ 13. Operator Overloading & Friend Functions
+ 14. Practice Mini-Programs (Exam & Interview Ready)
+
+================================================================================
+## 1. DEEP DIVE INTO DATA TYPES, SIZES, LIMITS & CONSTANTS
+================================================================================
+
+### 1.1 Integral Data Types (signed, unsigned, sizeof, <climits>)
+C++ gives you multiple integer sizes so you can balance memory usage and
+numeric range.
+  * signed (default): Stores negative, zero, and positive whole numbers.
+  * unsigned: Stores 0 and positive numbers ONLY, effectively doubling the
+    maximum positive value it can hold.
+  * sizeof(type or var): A compile-time operator returning how many BYTES
+    a type or variable occupies in memory.
+  * <climits>: Standard header containing exact minimum and maximum limits
+    for your system (SHRT_MAX, INT_MAX, INT_MIN, LONG_MAX, LLONG_MAX, UINT_MAX).
+
+Typical Sizes (64-bit Windows / Linux with MinGW g++):
+  * short       : 2 bytes  (-32,768 to 32,767)
+  * int         : 4 bytes  (~ -2.1 billion to +2.1 billion)
+  * unsigned int: 4 bytes  (0 to ~4.29 billion)
+  * long long   : 8 bytes  (~ -9 * 10^18 to +9 * 10^18)
+
+Common Gotcha (Integer Overflow & Underflow):
+  * If an unsigned int equals 0 and you subtract 1, it WRAPS AROUND to the
+    maximum possible value (4294967295).
+  * If a signed int overflows past INT_MAX, the result is undefined behavior.
+  * Always use `long long` when values might exceed 2 billion (e.g., factorials,
+    population counts, competitive programming sums).
+
+Example 1.1 — Inspecting sizes, limits, and overflow safely:
+#include <iostream>
+#include <climits>
+using namespace std;
+
+int main() {
+    short a = 10;
+    int b = 100;
+    long c = 100000L;
+    long long d = 900000000000LL;
+    unsigned int u = 4000000000U;
+
+    cout << "sizeof(short):     " << sizeof(a) << " bytes\n";
+    cout << "sizeof(int):       " << sizeof(b) << " bytes\n";
+    cout << "sizeof(long):      " << sizeof(c) << " bytes\n";
+    cout << "sizeof(long long): " << sizeof(d) << " bytes\n";
+    cout << "INT_MIN:           " << INT_MIN << '\n';
+    cout << "INT_MAX:           " << INT_MAX << '\n';
+    cout << "LLONG_MAX:         " << LLONG_MAX << '\n';
+    cout << "Unsigned int u:    " << u << '\n';
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+### 1.2 char Data Type, ASCII Table & Escape Sequences
+  * A `char` stores a SINGLE character enclosed in SINGLE quotes ('A').
+  * Internally, C++ stores every char as a small integer using ASCII codes:
+      '0' to '9' -> 48 to 57
+      'A' to 'Z' -> 65 to 90
+      'a' to 'z' -> 97 to 122
+  * Tip: Because 'a' - 'A' == 32, you can convert uppercase to lowercase by
+    adding 32 (or better, using tolower() / toupper() from <cctype>).
+
+Escape Sequences (special characters inside strings and chars):
+  * \n  -> Newline (moves cursor to next line)
+  * \t  -> Horizontal tab space
+  * \\  -> Literal backslash (\)
+  * \"  -> Literal double quote (")
+  * \'  -> Literal single quote (')
+  * \0  -> Null terminator (marks the end of a C-style string)
+  * \b  -> Backspace
+  * \r  -> Carriage return
+
+Example 1.2 — ASCII math and escape sequences:
+#include <iostream>
+using namespace std;
+
+int main() {
+    char letter = 'A';
+    cout << "Character:   " << letter << '\n';
+    cout << "ASCII value: " << (int)letter << '\n';
+    cout << "Next letter: " << (char)(letter + 1) << '\n'; // prints 'B'
+    cout << "Lowercase:   " << (char)(letter + 32) << '\n'; // prints 'a'
+    cout << "Path: C:\\Users\\Krishna\\Documents\n";
+    cout << "Quote: \"Keep learning C++!\"\n";
+    cout << "Col1\tCol2\tCol3\n";
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+### 1.3 bool & Floating-Point Numbers (float, double, long double)
+  * `bool`: Stores logical truth values: `true` (1) or `false` (0).
+    - Any non-zero number converted to bool becomes `true`.
+    - `0` becomes `false`.
+    - By default, `cout` prints 1 or 0. Use `std::boolalpha` to print true/false.
+  * Floating-Point Types (decimal numbers):
+    - `float`      : 4 bytes, ~6–7 trusted decimal digits (add `f` suffix: 3.14f)
+    - `double`     : 8 bytes, ~15 trusted decimal digits (DEFAULT choice)
+    - `long double`: 16 bytes, even higher precision on most compilers
+
+Common Gotcha (Comparing Floating-Point Numbers):
+  * Because computers store decimals in binary, `0.1 + 0.2` is not EXACTLY `0.3`
+    (it is `0.30000000000000004...`).
+  * Never write `if (a == b)` for doubles when computed mathematically.
+  * Instead write: `if (fabs(a - b) < 1e-9)`.
+
+Example 1.3 — boolalpha and floating-point precision:
+#include <iostream>
+#include <float.h>
+#include <cmath>
+using namespace std;
+
+int main() {
+    bool is_coding_fun = true;
+    cout << "Default bool print:  " << is_coding_fun << '\n';              // 1
+    cout << "With boolalpha:      " << boolalpha << is_coding_fun << '\n'; // true
+
+    cout << "Float trusted digs:  " << FLT_DIG << '\n';
+    cout << "Double trusted digs: " << DBL_DIG << '\n';
+
+    double sum = 0.1 + 0.2;
+    cout << "0.1 + 0.2 == 0.3?    " << (sum == 0.3) << '\n';               // false
+    cout << "Safe comparison?     " << (fabs(sum - 0.3) < 1e-9) << '\n';   // true
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+### 1.4 Constants (const, #define Macros, enum)
+  1. `const`: Declares a typed, scoped variable whose value CANNOT be modified
+     after initialization. Always preferred in modern C++.
+  2. `#define` Macro: Old C-style preprocessor text replacement performed
+     BEFORE compilation. Has no data type, ignores scope, and never ends with `;`.
+  3. `enum`: Groups related named integer constants (defaults to 0, 1, 2, ...).
+
+Example 1.4 — const, #define, and enum:
+#include <iostream>
+#define PI 3.14159 // Macro: no semicolon!
+using namespace std;
+
+int main() {
+    const int MAX_MARKS = 100; // Best practice constant
+    // MAX_MARKS = 50; // ERROR: cannot modify a const variable
+
+    enum Season { SUMMER, SPRING, FALL, WINTER }; // 0, 1, 2, 3
+    Season current = WINTER;
+
+    cout << "MAX_MARKS: " << MAX_MARKS << '\n';
+    cout << "PI macro:  " << PI << '\n';
+    cout << "Season id: " << current << '\n'; // prints 3
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+### 1.5 Numeric Functions (<cmath>) & Special Float Values
+Key functions inside `#include <cmath>`:
+  * sqrt(x)          -> Square root of x
+  * pow(base, exp)   -> base raised to the power exp
+  * abs(x) / fabs(x) -> Absolute value (removes negative sign)
+  * ceil(x)          -> Always rounds UP (ceil(3.1) -> 4)
+  * floor(x)         -> Always rounds DOWN (floor(3.9) -> 3)
+  * round(x)         -> Rounds to nearest integer
+  * trunc(x)         -> Drops the decimal part toward zero
+  * fmax(a, b)       -> Returns the larger of two numbers
+  * fmin(a, b)       -> Returns the smaller of two numbers
+  * fmod(a, b)       -> Remainder for floating-point numbers (% only works on ints)
+
+Special IEEE-754 floating-point values:
+  * NAN       -> Not a Number (e.g., sqrt(-1) or 0.0 / 0.0)
+  * INFINITY  -> Positive infinity (e.g., 1.0 / 0.0)
+  * -INFINITY -> Negative infinity (e.g., -1.0 / 0.0)
+
+Example 1.5 — Using <cmath>:
+#include <iostream>
+#include <cmath>
+using namespace std;
+
+int main() {
+    cout << "sqrt(25):       " << sqrt(25) << '\n';
+    cout << "pow(2, 5):      " << pow(2, 5) << '\n';
+    cout << "ceil(3.1):      " << ceil(3.1) << '\n';
+    cout << "floor(3.9):     " << floor(3.9) << '\n';
+    cout << "round(3.5):     " << round(3.5) << '\n';
+    cout << "fmax(10, 3.25): " << fmax(10, 3.25) << '\n';
+    cout << "fmod(10, 3.25): " << fmod(10, 3.25) << '\n';
+    cout << "sqrt(-1):       " << sqrt(-1) << '\n'; // nan
+    return 0;
+}
+
+================================================================================
+## 2. STRINGS (C-STRINGS VS std::string) & INPUT BUFFER HANDLING
+================================================================================
+
+### 2.1 C-Strings vs std::string
+  * C-Strings: Older C-style arrays of char ending with a null terminator '\0'.
+      char name[] = "Krishna"; // Actually stores 8 chars including '\0'
+    Fixed size and cannot be resized or concatenated with `+`.
+  * std::string (#include <string>): Modern C++ string class.
+    Dynamic size, safe, supports `+`, `==`, `<`, and rich built-in methods.
+
+### 2.2 Reading Full Lines with getline()
+  * `cin >> str` stops at the FIRST whitespace (space, tab, or newline).
+  * `getline(cin, str)` reads the ENTIRE line including spaces until Enter.
+  * Classic Bug: If you use `cin >>` right before `getline()`, the Enter key
+    leaves a '\n' sitting in the input buffer. `getline()` immediately sees
+    that '\n' and returns an empty string!
+  * Fix: Always call `cin.ignore();` (or `cin.ignore(1000, '\n');`) between
+    `cin >>` and `getline()`.
+
+### 2.3 Essential std::string Methods
+  * str.length() / str.size() -> Number of characters in the string
+  * str.empty()               -> Returns true if length is 0
+  * str.append("!") / +=      -> Appends text to the end
+  * str.insert(pos, "txt")    -> Inserts "txt" at index pos
+  * str.erase(pos, len)       -> Removes len characters starting at pos
+  * str.find("sub")           -> Returns starting index, or string::npos if missing
+  * str.substr(pos, len)      -> Extracts a substring slice
+  * str.replace(pos, len, "x")-> Replaces slice with "x"
+  * str.pop_back()            -> Removes the very last character
+
+Example 2.1 — Reading full names safely and manipulating strings:
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    int rollNo;
+    cout << "Enter roll number: ";
+    cin >> rollNo;
+    cin.ignore(); // Crucial: discard leftover '\n'
+
+    string fullName;
+    cout << "Enter full name: ";
+    getline(cin, fullName);
+
+    string msg = "Welcome, " + fullName;
+    msg.append("!");
+    cout << msg << '\n';
+    cout << "Length: " << msg.length() << '\n';
+
+    size_t pos = msg.find("Welcome");
+    if (pos != string::npos) {
+        cout << "Found 'Welcome' at index " << pos << '\n';
+    }
+
+    cout << "First 7 chars: " << msg.substr(0, 7) << '\n';
+    msg.replace(0, 7, "Hello");
+    cout << "After replace: " << msg << '\n';
+    return 0;
+}
+
+================================================================================
+## 3. LITERALS, NUMBER BASES & OPERATOR PRECEDENCE
+================================================================================
+
+### 3.1 Literals & Suffixes
+Literals are fixed values written directly in code:
+  * 42     -> int literal
+  * 42U    -> unsigned int literal
+  * 42LL   -> long long literal
+  * 3.14   -> double literal
+  * 3.14f  -> float literal
+  * 'A'    -> char literal
+  * "Hi"   -> const char* (C-string) literal
+
+### 3.2 Number Bases (Decimal, Hexadecimal, Octal)
+  * Decimal (base 10)     : normal digits        (e.g., 30)
+  * Hexadecimal (base 16) : prefix with `0x`     (e.g., 0x1E == 30)
+  * Octal (base 8)        : prefix with `0`      (e.g., 036  == 30)
+  * Binary (base 2, C++14): prefix with `0b`     (e.g., 0b11110 == 30)
+
+Stream manipulators `std::dec`, `std::hex`, and `std::oct` change how `cout`
+displays integers (they stay active until you switch back to `dec`).
+
+### 3.3 Operator Precedence (High to Low)
+  1. ()               -> Parentheses
+  2. ++, --, !, ~     -> Unary operators
+  3. *, /, %          -> Multiplication, division, modulus
+  4. +, -             -> Addition, subtraction
+  5. <, <=, >, >=     -> Relational comparisons
+  6. ==, !=           -> Equality comparisons
+  7. &&               -> Logical AND
+  8. ||               -> Logical OR
+  9. =, +=, -=, *=    -> Assignment operators
+
+Example 3.1 — Bases and precedence:
+#include <iostream>
+using namespace std;
+
+int main() {
+    int num = 30;
+    cout << "Decimal: " << dec << num << '\n'; // 30
+    cout << "Hex:     " << hex << num << '\n'; // 1e
+    cout << "Octal:   " << oct << num << '\n'; // 36
+
+    cout << dec; // Reset back to decimal
+    int a = 5 + 2 * 3;     // 11 (multiplication first)
+    int b = (5 + 2) * 3;   // 21 (parentheses first)
+    cout << "a = " << a << ", b = " << b << '\n';
+    return 0;
+}
+
+================================================================================
+## 4. CONTROL FLOW (if/else, switch, TERNARY) & LOGICAL OPERATORS
+================================================================================
+
+### 4.1 if / else if / else
+Evaluates conditions from top to bottom and executes ONLY the first block
+whose condition is true.
+
+### 4.2 switch Statement
+Clean alternative to long if-else chains when comparing ONE integral, char,
+or enum expression against constant values.
+  * Always put `break;` at the end of each case.
+  * Without `break;`, execution "falls through" into the next case below it.
+  * `default:` runs if no case matches.
+
+### 4.3 Ternary (Conditional) Operator
+Compact one-line if/else for simple expressions:
+  condition ? value_if_true : value_if_false
+
+Example 4.1 — Grading system with if/else, switch, and ternary:
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    int marks = 82;
+    char grade;
+
+    if (marks >= 90)      grade = 'A';
+    else if (marks >= 75) grade = 'B';
+    else if (marks >= 50) grade = 'C';
+    else                  grade = 'F';
+
+    cout << "Grade: " << grade << '\n';
+
+    switch (grade) {
+        case 'A':
+            cout << "Excellent!\n";
+            break;
+        case 'B':
+            cout << "Very Good!\n";
+            break;
+        case 'C':
+            cout << "Passed.\n";
+            break;
+        default:
+            cout << "Needs Improvement.\n";
+            break;
+    }
+
+    string status = (marks >= 40) ? "PASS" : "FAIL";
+    cout << "Result: " << status << '\n';
+    return 0;
+}
+
+================================================================================
+## 5. LOOPS (for, while, do-while, break, continue) & NESTED LOOPS
+================================================================================
+
+  * `for` loop      : Best when you know the EXACT number of iterations.
+  * `while` loop    : Checks condition BEFORE running (may run 0 times).
+  * `do-while` loop : Checks condition AFTER running (ALWAYS runs >= 1 time).
+  * `break`         : Immediately terminates the innermost loop.
+  * `continue`      : Skips the rest of the current iteration and jumps to next.
+
+Example 5.1 — All three loops + break & continue:
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    // 1. for loop — factorial of 5
+    int fact = 1;
+    for (int i = 5; i >= 1; i--) {
+        fact *= i;
+    }
+    cout << "5! = " << fact << '\n';
+
+    // 2. while loop with continue & break
+    int i = 0;
+    while (i < 10) {
+        i++;
+        if (i == 3) continue; // skip printing 3
+        if (i == 7) break;    // stop loop at 7
+        cout << i << " ";     // prints: 1 2 4 5 6
+    }
+    cout << '\n';
+
+    // 3. do-while loop — runs at least once
+    string guess;
+    const string PASSWORD = "secret";
+    do {
+        cout << "Guess the password: ";
+        cin >> guess;
+    } while (guess != PASSWORD);
+    cout << "Access Granted!\n";
+
+    // 4. Nested loop — right triangle pattern
+    for (int row = 1; row <= 4; row++) {
+        for (int col = 1; col <= row; col++) {
+            cout << "* ";
+        }
+        cout << '\n';
+    }
+    return 0;
+}
+
+================================================================================
+## 6. ARRAYS, std::vector, std::array & 2D ARRAYS
+================================================================================
+
+Comparison:
+  1. C-Style Array (`int a[5]`):
+     - Fixed size at compile time; cannot grow or shrink.
+     - No header required.
+     - Does NOT know its own length inside functions (decays to a pointer).
+  2. `std::vector<int>` (`#include <vector>`):
+     - Dynamic size (grows/shrinks automatically with push_back/pop_back).
+     - Knows its own size via `.size()`.
+     - DEFAULT choice in modern C++.
+  3. `std::array<int, 5>` (`#include <array>`):
+     - Fixed size at compile time.
+     - Knows its own size via `.size()` and does not decay to a pointer.
+
+Range-Based `for` Loop:
+  for (int x : container) { ... }
+  Iterates cleanly over every element without manual index variables.
+
+Example 6.1 — Vector, STL array, range-based loop, and 2D array:
+#include <iostream>
+#include <vector>
+#include <array>
+using namespace std;
+
+int main() {
+    // Dynamic vector
+    vector<int> scores = {90, 85};
+    scores.push_back(95);   // {90, 85, 95}
+    scores.push_back(100);  // {90, 85, 95, 100}
+    scores.pop_back();      // {90, 85, 95}
+
+    cout << "Vector scores: ";
+    for (int s : scores) {
+        cout << s << " ";
+    }
+    cout << "\nVector size: " << scores.size() << '\n';
+
+    // Fixed STL array
+    array<int, 3> fixed_arr = {10, 20, 30};
+    cout << "STL Array[1]: " << fixed_arr[1]
+         << " | size: " << fixed_arr.size() << '\n';
+
+    // 2D array (rows x columns)
+    int matrix[2][3] = {
+        {1, 2, 3},
+        {4, 5, 6}
+    };
+    cout << "2D Matrix:\n";
+    for (int r = 0; r < 2; r++) {
+        for (int c = 0; c < 3; c++) {
+            cout << matrix[r][c] << " ";
+        }
+        cout << '\n';
+    }
+    return 0;
+}
+
+================================================================================
+## 7. FILE I/O (<fstream>) — READING, WRITING & APPENDING
+================================================================================
+
+Working with files works almost identically to `cin` and `cout`:
+  * `ofstream`: Output file stream (WRITING to a file).
+    - Default mode overwrites the existing file.
+    - Pass `ios::app` as the second argument to APPEND to the end instead.
+  * `ifstream`: Input file stream (READING from a file).
+  * Always check `file.is_open()` so your program handles missing files safely.
+  * Always call `.close()` when finished.
+
+Example 7.1 — Appending to a file and reading it back line-by-line:
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    // 1. Write / Append
+    ofstream outFile("students.txt", ios::app);
+    if (outFile.is_open()) {
+        vector<string> names = {"Krishna", "Aarav", "Caleb"};
+        for (const string& name : names) {
+            outFile << name << '\n';
+        }
+        outFile.close();
+        cout << "Saved names to students.txt\n";
+    } else {
+        cout << "Error opening file for writing!\n";
+    }
+
+    // 2. Read
+    ifstream inFile("students.txt");
+    if (inFile.is_open()) {
+        string line;
+        cout << "\nFile contents:\n";
+        while (getline(inFile, line)) {
+            cout << " - " << line << '\n';
+        }
+        inFile.close();
+    } else {
+        cout << "Error opening file for reading!\n";
+    }
+    return 0;
+}
+
+================================================================================
+## 8. FUNCTIONS (INTERMEDIATE) — VALUE, REFERENCE, OVERLOADING & RECURSION
+================================================================================
+
+### 8.1 Call by Value vs Call by Reference (Classic Exam Question!)
+  * Call by Value (`void f(int x)`):
+    - Passes a COPY of the argument.
+    - Changes made inside the function DO NOT affect the original variable.
+  * Call by Reference (`void f(int &x)`):
+    - Passes an ALIAS directly to the original variable in memory.
+    - Changes made inside the function DIRECTLY modify the original variable.
+  * Const Reference (`void f(const string &s)`):
+    - Avoids copying large objects (fast!), AND prevents accidental edits.
+
+### 8.2 Function Overloading & Default Arguments
+  * Overloading: Multiple functions can have the SAME name if their parameter
+    types or parameter counts differ.
+  * Default Arguments: Fallback values used if the caller omits them (must be
+    declared on the rightmost parameters).
+
+### 8.3 Recursion (Function Calling Itself)
+Every recursive function needs TWO parts:
+  1. Base Case: Stops the recursion so it doesn't loop forever.
+  2. Recursive Case: Calls itself with a smaller sub-problem.
+
+Example 8.1 — Value vs Reference, Overloading, Default Args & Recursion:
+#include <iostream>
+#include <string>
+using namespace std;
+
+void addTenByValue(int x) { x += 10; }          // Copy only
+void addTenByRef(int &x)  { x += 10; }          // Original modified
+
+void swapValues(int &a, int &b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+// Function Overloading
+void display(int x)    { cout << "Int: " << x << '\n'; }
+void display(string s) { cout << "String: " << s << '\n'; }
+
+// Default Argument
+double power(double base, int exp = 2) {
+    double total = 1;
+    for (int i = 0; i < exp; i++) total *= base;
+    return total;
+}
+
+// Recursion: factorial(n) = n * factorial(n - 1)
+int factorial(int n) {
+    if (n <= 1) return 1;            // Base case
+    return n * factorial(n - 1);     // Recursive case
+}
+
+int main() {
+    int num = 5;
+    addTenByValue(num);
+    cout << "After value call: " << num << '\n'; // still 5
+    addTenByRef(num);
+    cout << "After ref call:   " << num << '\n'; // now 15
+
+    int a = 10, b = 20;
+    swapValues(a, b);
+    cout << "Swapped: a=" << a << ", b=" << b << '\n';
+
+    display(42);
+    display("Hello");
+    cout << "Default 3^2: " << power(3) << " | 2^4: " << power(2, 4) << '\n';
+    cout << "Recursive 5!: " << factorial(5) << '\n';
+    return 0;
+}
+
+================================================================================
+## 9. POINTERS & MEMORY ADDRESSES (ESSENTIAL BONUS SECTION)
+================================================================================
+
+  * Every variable lives at a unique memory address (shown in hex).
+  * `&var` (address-of operator): gives the memory address of `var`.
+  * `int* ptr` (pointer): a variable that STORES a memory address.
+  * `*ptr` (dereference operator): reads or modifies the VALUE stored at the
+    address `ptr` points to.
+  * `nullptr`: Always initialize unused pointers to `nullptr` so they don't
+    point to random garbage memory.
+
+Example 9.1 — Basic pointers and dereferencing:
+#include <iostream>
+using namespace std;
+
+int main() {
+    int age = 18;
+    int* ptr = &age; // ptr holds the address of age
+
+    cout << "Value of age:     " << age << '\n';
+    cout << "Address of age:   " << &age << '\n';
+    cout << "Value of ptr:     " << ptr << '\n';
+    cout << "Dereferenced ptr: " << *ptr << '\n'; // 18
+
+    *ptr = 19; // Modifies age directly through the pointer!
+    cout << "Updated age:      " << age << '\n';  // 19
+    return 0;
+}
+
+================================================================================
+## 10. MULTIFILE COMPILATION, HEADERS, MAKEFILES & NAMESPACES
+================================================================================
+
+As programs grow, split them into three files:
+  1. Header file (.h): Declarations only (function prototypes, class outlines).
+     Wrap with include guards (`#ifndef` / `#define` / `#endif` or `#pragma once`)
+     so the compiler never includes the same file twice.
+  2. Implementation file (.cpp): Actual function/method definitions.
+  3. Driver file (main.cpp): Contains `main()` and `#include "your_header.h"`.
+
+Example 10.1 — Multi-file project with custom namespace:
+// ---- math_utils.h ----
+#ifndef MATH_UTILS_H
+#define MATH_UTILS_H
+namespace util {
+    int square(int x);
+    int cube(int x);
+}
+#endif
+
+// ---- math_utils.cpp ----
+#include "math_utils.h"
+namespace util {
+    int square(int x) { return x * x; }
+    int cube(int x)   { return x * x * x; }
+}
+
+// ---- main.cpp ----
+#include <iostream>
+#include "math_utils.h"
+int main() {
+    std::cout << "Square: " << util::square(5) << '\n';
+    std::cout << "Cube:   " << util::cube(3) << '\n';
+    return 0;
+}
+
+Compiling together in terminal:
+  g++ main.cpp math_utils.cpp -o program
+  ./program  (or program.exe on Windows)
+
+Makefiles:
+  A `Makefile` automates compilation so only modified `.cpp` files get
+  rebuilt instead of recompiling the entire project every time.
+
+================================================================================
+## 11. FUNCTION TEMPLATES (GENERIC PROGRAMMING)
+================================================================================
+
+Templates let you write ONE function using a placeholder type `T`. The compiler
+automatically generates concrete versions for `int`, `double`, `string`, etc.,
+eliminating duplicate code while keeping full type safety.
+
+Example 11.1 — Generic swap and generic max functions:
+#include <iostream>
+#include <string>
+using namespace std;
+
+template <typename T>
+void swapItems(T &a, T &b) {
+    T temp = a;
+    a = b;
+    b = temp;
+}
+
+template <typename T>
+T getMax(T a, T b) {
+    return (a > b) ? a : b;
+}
+
+int main() {
+    int x = 10, y = 20;
+    swapItems(x, y);
+    cout << "Swapped ints:    " << x << " " << y << '\n';
+
+    string s1 = "Caleb", s2 = "Curry";
+    swapItems(s1, s2);
+    cout << "Swapped strings: " << s1 << " " << s2 << '\n';
+
+    cout << "Max double:      " << getMax(3.5, 2.1) << '\n';
+    cout << "Max char:        " << getMax('a', 'z') << '\n';
+    return 0;
+}
+
+================================================================================
+## 12. OBJECT-ORIENTED PROGRAMMING (OOP) — COMPLETE DEEP DIVE
+================================================================================
+
+### 12.1 struct vs class
+  * Both group variables (data) and functions (behavior) together.
+  * `struct`: members are PUBLIC by default (best for simple data bundles).
+  * `class` : members are PRIVATE by default (standard for full OOP).
+
+### 12.2 The 4 Pillars of OOP in C++
+  1. Encapsulation: Hide internal data as `private`; provide controlled access
+     via `public` getters and setters.
+  2. Abstraction: Expose only the necessary interface, hiding complex internals.
+  3. Inheritance: Child (derived) class reuses and extends a parent (base) class
+     using `class Child : public Parent`.
+  4. Polymorphism: Mark base methods `virtual` and override them in child classes
+     so a base-class pointer/reference calls the right version at runtime.
+
+### 12.3 Constructors, Destructors & static Members
+  * Constructor: Same name as class, NO return type; runs automatically when
+    an object is created. Can be overloaded (default + parameterized).
+  * Destructor (`~ClassName()`): Runs automatically when an object goes out of
+    scope; cleans up resources.
+  * `static` member: Shared across ALL objects of the class (one copy total).
+    Must be initialized once outside the class definition.
+
+Example 12.1 — Complete OOP example (All 4 pillars + static + virtual):
+#include <iostream>
+#include <string>
+using namespace std;
+
+class User {
+private:
+    string status = "Gold"; // Encapsulation
+    static int user_count;  // Shared across all User objects
+
+public:
+    string first_name;
+    string last_name;
+
+    // Parameterized Constructor with initializer list
+    User(string first, string last) : first_name(first), last_name(last) {
+        user_count++;
+    }
+
+    // Virtual Destructor (best practice for base classes)
+    virtual ~User() {
+        user_count--;
+    }
+
+    // Getter & Setter
+    string get_status() const { return status; }
+    void set_status(string s) {
+        if (s == "Gold" || s == "Silver" || s == "Bronze") {
+            status = s;
+        }
+    }
+
+    static int get_user_count() { return user_count; }
+
+    // Virtual method for Polymorphism
+    virtual void output() const {
+        cout << "User: " << first_name << " " << last_name << '\n';
+    }
+};
+
+// Define static member outside class
+int User::user_count = 0;
+
+// Inheritance
+class Teacher : public User {
+public:
+    string subject;
+    Teacher(string first, string last, string subj)
+        : User(first, last), subject(subj) {}
+
+    void output() const override {
+        cout << "Teacher: " << first_name << " (" << subject << ")\n";
+    }
+};
+
+int main() {
+    User u("Caleb", "Curry");
+    Teacher t("Krishna", "Sharma", "C++");
+
+    u.set_status("Silver");
+    cout << "Caleb status: " << u.get_status() << '\n';
+    cout << "Total users:  " << User::get_user_count() << '\n'; // 2
+
+    // Polymorphism via base-class reference
+    User &ref = t;
+    ref.output(); // prints: Teacher: Krishna (C++)
+    return 0;
+}
+
+================================================================================
+## 13. OPERATOR OVERLOADING & FRIEND FUNCTIONS
+================================================================================
+
+Operator overloading teaches C++ how built-in operators (`+`, `==`, `<<`, `>>`)
+should behave for your custom classes.
+  * `friend` function: A non-member function granted access to a class's private
+    and protected members. Commonly used to overload `<<` for `cout`.
+
+Example 13.1 — Overloading +, ==, and << on a Position class:
+#include <iostream>
+using namespace std;
+
+class Position {
+public:
+    int x;
+    int y;
+
+    Position(int x = 0, int y = 0) : x(x), y(y) {}
+
+    // Overloading +
+    Position operator+(const Position& other) const {
+        return Position(x + other.x, y + other.y);
+    }
+
+    // Overloading ==
+    bool operator==(const Position& other) const {
+        return (x == other.x && y == other.y);
+    }
+
+    // Friend function to overload <<
+    friend ostream& operator<<(ostream& out, const Position& p) {
+        out << "(" << p.x << ", " << p.y << ")";
+        return out;
+    }
+};
+
+int main() {
+    Position p1(10, 20), p2(10, 20);
+    Position p3 = p1 + p2;
+
+    cout << "p3: " << p3 << '\n';                     // (20, 40)
+    cout << "p1 == p2? " << boolalpha << (p1 == p2) << '\n'; // true
+    return 0;
+}
+
+================================================================================
+## 14. PRACTICE MINI-PROGRAMS (EXAM & INTERVIEW READY)
+================================================================================
+
+### Program 14.1 — Check if a String is a Palindrome (Using a Function)
+#include <iostream>
+#include <string>
+using namespace std;
+
+bool isPalindrome(const string& s) {
+    int left = 0;
+    int right = (int)s.length() - 1;
+    while (left < right) {
+        if (s[left] != s[right]) return false;
+        left++;
+        right--;
+    }
+    return true;
+}
+
+int main() {
+    string word = "madam";
+    cout << word << " -> "
+         << (isPalindrome(word) ? "Palindrome" : "Not a palindrome") << '\n';
+    return 0;
+}
+
+### Program 14.2 — Fibonacci Series Using Recursion
+#include <iostream>
+using namespace std;
+
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    int terms = 8;
+    cout << "Fibonacci (" << terms << " terms): ";
+    for (int i = 0; i < terms; i++) {
+        cout << fib(i) << " ";
+    }
+    cout << '\n';
+    return 0;
+}
+
+================================================================================
+## 15. COMPLETE PROJECT: NUMBER GUESSING GAME (ALL VERSIONS FROM THE VIDEO)
+================================================================================
+
+ A Number Guessing Game repeatedly throughout notes, upgrading it each time you learn a new concept (menus, random numbers,
+loops, arrays/vectors, functions, and file I/O high scores).
+
+### 15.1 Generating Random Numbers in C++ (<cstdlib> & <ctime>)
+  * `srand(time(NULL))` seeds the random number generator using the current
+    time so you don't get the exact same random number every time you run it.
+  * `rand() % 251` produces a random integer from `0` to `250`.
+
+### 15.2 Saving & Updating High Scores with <fstream>
+  * Reads the previous best (lowest) guess count from `best_score.txt`.
+  * Compares the current round's guess count against `best_score`.
+  * Only overwrites the file if the player beat the existing high score!
+
+### 15.3 Full Upgraded Guessing Game (Menu + Vector + STL Array + High Score)
+#include <iostream>
+#include <string>
+#include <vector>
+#include <array>
+#include <cstdlib>
+#include <ctime>
+#include <fstream>
+using namespace std;
+
+// Helper function: saves and updates the best (lowest) score in a file
+void save_score(int guess_count) {
+    ifstream input("best_score.txt");
+    if (!input.is_open()) {
+        cout << "Unable to read best_score.txt (creating a new one).\n";
+        ofstream create_file("best_score.txt");
+        create_file << guess_count;
+        create_file.close();
+        return;
+    }
+
+    int best_score;
+    input >> best_score;
+    input.close();
+
+    ofstream output("best_score.txt");
+    if (!output.is_open()) {
+        cout << "Unable to write to best_score.txt\n";
+        return;
+    }
+
+    if (guess_count < best_score) {
+        cout << "NEW HIGH SCORE! (" << guess_count << " guesses)\n";
+        output << guess_count;
+    } else {
+        cout << "Best score remains: " << best_score << " guesses.\n";
+        output << best_score;
+    }
+    output.close();
+}
+
+// Helper function: prints all guesses stored in a vector
+void print_vector(const vector<int>& guesses) {
+    cout << "Your guesses (" << guesses.size() << " total): ";
+    for (int i = 0; i < (int)guesses.size(); i++) {
+        cout << guesses[i] << " ";
+    }
+    cout << '\n';
+}
+
+// Main game logic
+void play_game() {
+    vector<int> guesses; // Stores every guess dynamically
+    int random_num = rand() % 251; // Random number between 0 and 250
+    cout << "\nGuess a number between 0 and 250!\n";
+
+    while (true) {
+        int guess;
+        cout << "Your guess: ";
+        cin >> guess;
+
+        // Protect against invalid non-number input
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "Please enter a valid number.\n";
+            continue;
+        }
+
+        guesses.push_back(guess);
+
+        if (guess == random_num) {
+            cout << "You WIN! The number was " << random_num << ".\n";
+            break;
+        } else if (guess < random_num) {
+            cout << "Too low!\n";
+        } else {
+            cout << "Too high!\n";
+        }
+    }
+
+    save_score((int)guesses.size());
+    print_vector(guesses);
+}
+
+int main() {
+    srand(time(NULL)); // Seed random generator once at startup
+    int choice;
+
+    do {
+        cout << "\n=== NUMBER GUESSING GAME ===\n";
+        cout << "0. Quit\n";
+        cout << "1. Play Game\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 0:
+                cout << "Thanks for playing! Goodbye.\n";
+                break;
+            case 1:
+                play_game();
+                break;
+            default:
+                cout << "Invalid choice. Try 0 or 1.\n";
+                break;
+        }
+    } while (choice != 0);
+
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+### 15.4 Earlier Array Version Note (Passing C-Style Array to a Function)
+In the earlier notes, we seen why C-style arrays are tricky:
+when you pass `int arr[]` to a function, it decays into a pointer and LOSES its
+size, so you must pass `int size` as a separate parameter:
+
+  void print_array(int arr[], int size) {
+      for (int i = 0; i < size; i++) {
+          cout << arr[i] << "\t";
+      }
+      cout << '\n';
+  }
+
+In modern C++, using `std::vector<int>` or `std::array<int, N>` avoids this
+completely because both know their own `.size()`.
+
+================================================================================
+## 16. QUICK EXTRAS COVERED IN THE VIDEO
+================================================================================
+
+### 16.1 Range-Based for Loop with Reference (Modifying Elements)
+  * `for (int x : vec)` makes a COPY of each element (read-only).
+  * `for (int &x : vec)` uses a REFERENCE so you can modify elements in place:
+      vector<int> nums = {1, 2, 3};
+      for (int &n : nums) {
+          n *= 2; // Now nums is {2, 4, 6}
+      }
+
+### 16.2 Explicit Type Casting (C-Style vs static_cast)
+  * C-style cast : `(int)3.9` -> `3`
+  * C++ style    : `static_cast<int>(3.9)` -> `3` (safer & easier to spot)
+
+### 16.3 enum class (Strongly Typed Enums — C++11)
+Traditional `enum` values leak into the surrounding scope and convert to ints
+automatically. `enum class` avoids name clashes:
+  enum class Color { RED, GREEN, BLUE };
+  Color c = Color::RED;
+
+### 16.4 `auto` Keyword (Type Inference)
+Lets the compiler automatically figure out a variable's type from the value
+you initialize it with:
+  auto x = 5;        // int
+  auto pi = 3.14;    // double
+  auto name = "Hi"s; // std::string (with <string_literals> or std::string)
+
+### 16.5 `this` Pointer in OOP
+Inside any class method, `this` is a hidden pointer to the current object.
+Useful when a parameter has the same name as a member variable:
+  class Student {
+  public:
+      string name;
+      Student(string name) {
+          this->name = name; // left is member variable, right is parameter
+      }
+  };
+================================================================================
