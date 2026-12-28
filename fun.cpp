@@ -100,8 +100,9 @@ using namespace std;
 void sayHello(string name) {
     cout << "Hello, " << name << "!\n";
 }
-
-int main() {
-    sayHello("Krishna"); // Just call it directly
-    return 0;
+int main(){
+sayHello("Anushka");
+return 0;
 }
+
+//
