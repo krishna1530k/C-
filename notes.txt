@@ -1280,3 +1280,253 @@ Useful when a parameter has the same name as a member variable:
       }
   };
 ================================================================================
+
+
+================================================================================
+ (PART 3) — NEXT-LEVEL & DSA ESSENTIALS
+   Topics: Dynamic Memory & Smart Pointers -> STL Containers -> STL Algorithms
+           -> Exception Handling
+================================================================================
+
+TABLE OF CONTENTS
+ 17. Dynamic Memory Allocation (new / delete) & Smart Pointers
+ 18. Essential STL Containers (pair, map, unordered_map, set, stack, queue)
+ 19. STL Algorithms (<algorithm>) — sort, reverse, binary_search, min/max
+ 20. Exception Handling (try, catch, throw)
+
+================================================================================
+## 17. DYNAMIC MEMORY ALLOCATION (new / delete) & SMART POINTERS
+================================================================================
+
+### 17.1 Stack vs Heap Memory
+  * Stack Memory: Fast, automatic, fixed size at compile time. Local variables
+    live here and are automatically destroyed when a function ends.
+  * Heap Memory (Dynamic): Flexible size decided at runtime. You request it
+    manually and MUST free it manually (otherwise you get a Memory Leak).
+
+### 17.2 Manual Heap Allocation (`new` & `delete`)
+  * `new Type`        -> allocates a single variable on the heap, returns pointer
+  * `delete ptr`      -> frees a single heap variable
+  * `new Type[n]`     -> allocates an array of n elements on the heap
+  * `delete[] arr`    -> frees a heap array (ALWAYS include `[]`!)
+
+Common Gotchas:
+  * Memory Leak: Forgetting to call `delete` / `delete[]`.
+  * Dangling Pointer: Using a pointer AFTER calling `delete`. Fix it by
+    setting `ptr = nullptr;` immediately after deleting.
+
+Example 17.1 — Dynamic single variable & dynamic array:
+#include <iostream>
+using namespace std;
+
+int main() {
+    // Single dynamic integer
+    int* p = new int(42);
+    cout << "Heap value: " << *p << '\n';
+    delete p;      // Free memory
+    p = nullptr;   // Prevent dangling pointer
+
+    // Dynamic array (size decided at runtime)
+    int n = 4;
+    int* arr = new int[n];
+    for (int i = 0; i < n; i++) {
+        arr[i] = (i + 1) * 10;
+    }
+
+    cout << "Heap array: ";
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << '\n';
+
+    delete[] arr;  // MUST use delete[] for arrays
+    arr = nullptr;
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+### 17.3 Smart Pointers (<memory>) — Modern C++ Best Practice
+Smart pointers automatically free heap memory when they go out of scope,
+eliminating memory leaks completely.
+  * `std::unique_ptr<T>`: Sole owner of the object (cannot be copied, can be
+    moved with `std::move`). DEFAULT choice!
+  * `std::shared_ptr<T>`: Multiple pointers can share ownership; memory is
+    freed automatically when the last owner is destroyed.
+
+Example 17.2 — Using unique_ptr and shared_ptr:
+#include <iostream>
+#include <memory>
+#include <string>
+using namespace std;
+
+int main() {
+    // unique_ptr — automatically deleted at end of main()
+    unique_ptr<int> uPtr = make_unique<int>(99);
+    cout << "unique_ptr value: " << *uPtr << '\n';
+
+    // shared_ptr — multiple owners
+    shared_ptr<string> sPtr1 = make_shared<string>("ABESEC");
+    shared_ptr<string> sPtr2 = sPtr1; // Both point to the same string
+    cout << "shared_ptr value: " << *sPtr2
+         << " | owners: " << sPtr1.use_count() << '\n'; // 2
+    return 0;
+}
+
+================================================================================
+## 18. ESSENTIAL STL CONTAINERS (BEYOND vector)
+================================================================================
+
+Quick Cheat Sheet:
+  * `pair<T1, T2>`          (<utility>)      : Groups two values together (.first, .second)
+  * `map<K, V>`             (<map>)          : Sorted key-value pairs (O(log n))
+  * `unordered_map<K, V>`   (<unordered_map>): Unsorted hash map (avg O(1) — faster!)
+  * `set<T>`                (<set>)          : Unique elements kept sorted (O(log n))
+  * `stack<T>`              (<stack>)        : LIFO (Last In, First Out)
+  * `queue<T>`              (<queue>)        : FIFO (First In, First Out)
+
+Example 18.1 — pair, unordered_map, set, stack, and queue in action:
+#include <iostream>
+#include <string>
+#include <utility>
+#include <map>
+#include <unordered_map>
+#include <set>
+#include <stack>
+#include <queue>
+using namespace std;
+
+int main() {
+    // 1. pair
+    pair<string, int> student = {"Krishna", 88};
+    cout << "Pair: " << student.first << " -> " << student.second << '\n';
+
+    // 2. map (sorted by key) & unordered_map (fast hash lookup)
+    map<string, int> marks;
+    marks["Math"] = 92;
+    marks["C++"] = 95;
+    marks["Physics"] = 85;
+    cout << "\nSorted map:\n";
+    for (const auto& entry : marks) {
+        cout << "  " << entry.first << ": " << entry.second << '\n';
+    }
+
+    unordered_map<string, string> codes = {{"UP", "Uttar Pradesh"}, {"DL", "Delhi"}};
+    cout << "Lookup UP: " << codes["UP"] << '\n';
+
+    // 3. set (automatically removes duplicates & sorts)
+    set<int> unique_nums = {5, 2, 5, 1, 2, 9};
+    cout << "\nSet (unique & sorted): ";
+    for (int x : unique_nums) cout << x << " "; // 1 2 5 9
+    cout << '\n';
+
+    // 4. stack (LIFO — like a stack of plates)
+    stack<int> st;
+    st.push(10);
+    st.push(20);
+    st.push(30);
+    cout << "\nStack top: " << st.top() << '\n'; // 30
+    st.pop();
+    cout << "After pop: " << st.top() << '\n'; // 20
+
+    // 5. queue (FIFO — like a line at a counter)
+    queue<string> q;
+    q.push("First");
+    q.push("Second");
+    q.push("Third");
+    cout << "\nQueue front: " << q.front() << '\n'; // First
+    q.pop();
+    cout << "After pop:   " << q.front() << '\n'; // Second
+    return 0;
+}
+
+================================================================================
+## 19. STL ALGORITHMS (<algorithm>)
+================================================================================
+
+Save time and avoid bugs by using tested built-in algorithms on vectors/arrays:
+  * `sort(begin, end)`            -> Sorts ascending (pass `greater<int>()` for descending)
+  * `reverse(begin, end)`         -> Reverses elements in place
+  * `binary_search(begin, end, x)`-> Returns true if x exists (vector MUST be sorted first!)
+  * `find(begin, end, x)`         -> Linear search; returns iterator (or `.end()` if missing)
+  * `count(begin, end, x)`        -> Counts how many times x appears
+  * `max_element` / `min_element` -> Returns iterator to largest / smallest element
+
+Example 19.1 — Common <algorithm> functions on a vector:
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> v = {40, 10, 50, 20, 10, 30};
+
+    // Sort ascending
+    sort(v.begin(), v.end());
+    cout << "Sorted ascending:  ";
+    for (int x : v) cout << x << " ";
+    cout << '\n';
+
+    // Binary search (only works on sorted ranges!)
+    bool found = binary_search(v.begin(), v.end(), 30);
+    cout << "Is 30 present?     " << boolalpha << found << '\n';
+
+    // Count occurrences
+    cout << "Count of 10:       " << count(v.begin(), v.end(), 10) << '\n';
+
+    // Min & Max element (dereference the iterator with *)
+    cout << "Min element:       " << *min_element(v.begin(), v.end()) << '\n';
+    cout << "Max element:       " << *max_element(v.begin(), v.end()) << '\n';
+
+    // Reverse in place
+    reverse(v.begin(), v.end());
+    cout << "Reversed:          ";
+    for (int x : v) cout << x << " ";
+    cout << '\n';
+
+    // Sort descending using greater<int>()
+    sort(v.begin(), v.end(), greater<int>());
+    cout << "Sorted descending: ";
+    for (int x : v) cout << x << " ";
+    cout << '\n';
+    return 0;
+}
+
+================================================================================
+## 20. EXCEPTION HANDLING (try, catch, throw)
+================================================================================
+
+Exception handling lets you gracefully recover from runtime errors (like
+dividing by zero, invalid input, or out-of-range access) instead of crashing.
+  * `try`   : Wraps code that might cause an error.
+  * `throw` : Signals an error and sends an exception object (e.g., `runtime_error`).
+  * `catch` : Catches the thrown exception and handles it cleanly.
+  * `catch (...)`: Catch-all block for any unexpected exception type.
+
+Example 20.1 — Safe division with try / catch / throw:
+#include <iostream>
+#include <stdexcept> // For runtime_error
+using namespace std;
+
+double safeDivide(double a, double b) {
+    if (b == 0) {
+        throw runtime_error("Division by zero is not allowed!");
+    }
+    return a / b;
+}
+
+int main() {
+    double x = 10, y = 0;
+
+    try {
+        double result = safeDivide(x, y);
+        cout << "Result: " << result << '\n';
+    } catch (const runtime_error& e) {
+        cout << "Error caught: " << e.what() << '\n';
+    } catch (...) {
+        cout << "An unknown error occurred.\n";
+    }
+
+    cout << "Program continues normally without crashing!\n";
+    return 0;
+}
+================================================================================
